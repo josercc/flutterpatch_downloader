@@ -6,4 +6,8 @@
 
 # Dart / Flutter
 .dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
 pubspec.lock

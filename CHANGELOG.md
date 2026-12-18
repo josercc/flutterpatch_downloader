@@ -1,3 +1,13 @@
+## 0.1.8
+
+- `FlutterPatchAssetImage` / `FlutterPatch.assetImage`: when the hot table
+  has resolution variants, pick the best match from
+  `ImageConfiguration.devicePixelRatio` (same rules as Flutter `AssetImage`)
+  instead of always loading the 1x key at `scale: 1.0`.
+- Probes only **1x + 2.0x + 3.0x** (1x = main path, no `1.0x/` folder;
+  same layout as `assets/images/app_guide`). Upload the full set together.
+- Still bypasses binary `AssetManifest` for brand-new OTA keys.
+
 ## 0.1.7
 
 - Expose aggregated `forceUpdate` on `FlutterPatchSyncResult` /

@@ -71,7 +71,7 @@ FlutterPatch.resolveFile(key);
 
 | Include | Notes |
 |---------|--------|
-| `assets/images/**` | Primary; upload **1x + 2.0x + 3.0x** together when variants exist |
+| `assets/images/**` | Primary; upload **1x + 2.0x + 3.0x** together when variants exist. Layout: main file = 1x (no `1.0x/` dir), plus `2.0x/` / `3.0x/`. `FlutterPatch.assetImage` / `.patchProvider` select among those from the hot table (same DPR rules as `AssetImage`). |
 | `assets/audios/**` / `assets/videos/**` / Lottie | OK if app uses `FlutterPatch.loadBytes` / `file` |
 | **Exclude** `assets/fonts/**` | Registered via `pubspec.yaml` `fonts:` at startup — not via AssetBundle |
 | **Exclude** env/config (e.g. `dart_define.json`) | Keep package-bundled only |
