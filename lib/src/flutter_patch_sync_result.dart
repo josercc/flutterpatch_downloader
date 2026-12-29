@@ -41,7 +41,7 @@ class FlutterPatchSyncResult {
       (code?.outdated ?? false);
 }
 
-/// Shorebird code-push slice of a sync.
+/// Code-push slice of a sync (Shorebird or OHOS flutterpatch backend).
 class FlutterPatchCodeResult {
   const FlutterPatchCodeResult({
     required this.status,
@@ -65,7 +65,7 @@ class FlutterPatchCodeResult {
   /// From patches/check: aggregated mandatory update for this upgrade path.
   final bool forceUpdate;
 
-  /// True if [ShorebirdUpdater.update] ran successfully this sync.
+  /// True if backend [CodePushClient.update] ran successfully this sync.
   final bool downloaded;
 
   /// Non-fatal error (e.g. updater unavailable in `flutter run` builds).
@@ -75,6 +75,6 @@ class FlutterPatchCodeResult {
   bool get restartRequired =>
       downloaded || status == UpdateStatus.restartRequired;
 
-  /// True when Shorebird reports a newer patch is available to download.
+  /// True when the backend reports a newer patch is available to download.
   bool get outdated => status == UpdateStatus.outdated;
 }

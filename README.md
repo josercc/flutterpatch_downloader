@@ -1,6 +1,13 @@
 # flutterpatch
 
-Umbrella client for Meta OTA: **resource hot-update** + **Shorebird code push**.
+Umbrella client for Meta OTA: **resource hot-update** + **platform code push**.
+
+| OS | Code backend |
+|----|----------------|
+| OHOS | `flutterpatch_code_push` → stage `hf55` → cold-start Apply |
+| iOS / Android | `shorebird_code_push` → Shorebird engine updater |
+
+App API stays the same: `bootstrap` / `setUniqueId` / `sync`.
 
 ## Integrate
 
@@ -9,6 +16,7 @@ runApp(await FlutterPatch.bootstrap(const MyApp(), appPackage: 'my_app'));
 
 FlutterPatch.setUniqueId(id); // when you have it (nullable)
 await FlutterPatch.sync();    // when you have network
+// FlutterPatch.platformName → ohos | ios | android
 ```
 
 `Image.asset` / FlutterGen `.image()` keep working under `FlutterPatch.wrap`
@@ -61,7 +69,7 @@ FlutterPatch.resolveFile(key);
 | `true` | `[]` | 全员跳过 |
 | `true` | 非空 | 仅 `setUniqueId` 命中可下 |
 
-未命中时客户端 **不会** 再走 Shorebird `update()`。
+未命中时客户端 **不会** 再走平台 `update()`（Shorebird / OHOS flutterpatch）。
 
 ### Network
 

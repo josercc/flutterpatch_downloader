@@ -1,3 +1,17 @@
+## 0.1.10
+
+- Platform code-push backends behind one `FlutterPatch.sync` API:
+  - **OHOS** → `flutterpatch_code_push` ^0.1.1 (`FlutterPatchUpdater` / hf55)
+  - **iOS / Android** → `shorebird_code_push` (`ShorebirdUpdater`)
+- `patches/check` + resource sync now report `platform: ohos` on HarmonyOS
+  (`Platform.operatingSystem` `ohos` / `harmonyos` / `harmony`).
+- Expose `FlutterPatch.platformName` and `CodePushFactory` / `CodePushClient`
+  for tests and diagnostics.
+
+## 0.1.9
+
+- (superseded locally; republished as 0.1.10 with hosted `flutterpatch_code_push`)
+
 ## 0.1.8
 
 - `FlutterPatchAssetImage` / `FlutterPatch.assetImage`: when the hot table

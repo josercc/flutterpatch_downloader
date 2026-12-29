@@ -10,11 +10,16 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart' as p;
 import 'package:shorebird_code_push/shorebird_code_push.dart';
 
+import 'code_push/code_push_client.dart';
+import 'code_push/code_push_factory.dart';
 import 'flutter_patch_asset_image.dart';
 import 'flutter_patch_config.dart';
 import 'flutter_patch_sync_result.dart';
 
-/// One-stop client for Meta OTA resource packs + Shorebird code push.
+/// One-stop client for Meta OTA resource packs + platform code push.
+///
+/// Code backend by OS: **OHOS** → `flutterpatch_code_push` (hf55);
+/// **iOS / Android** → `shorebird_code_push`.
 ///
 /// ```dart
 /// runApp(await FlutterPatch.bootstrap(const MyApp(), appPackage: 'my_app'));
@@ -43,7 +48,7 @@ class FlutterPatch {
   static String? _appPackage;
   static String? _releaseVersion;
   static String? _uniqueId;
-  static ShorebirdUpdater _updater = ShorebirdUpdater();
+  static CodePushClient _codePush = CodePushFactory.create();
   static http.Client _http = http.Client();
 
   static FlutterPatchConfig get config {
@@ -228,10 +233,13 @@ class FlutterPatch {
   }
 
   @visibleForTesting
-  static set updater(ShorebirdUpdater value) => _updater = value;
+  static set codePush(CodePushClient value) => _codePush = value;
 
   @visibleForTesting
   static set httpClient(http.Client value) => _http = value;
+
+  /// Control-plane / resource platform id for the running OS.
+  static String get platformName => CodePushFactory.platformName;
 
   static Future<Widget> bootstrap(
     Widget child, {
@@ -306,14 +314,7 @@ class FlutterPatch {
     return v;
   }
 
-  static Future<int?> readCurrentPatch() async {
-    try {
-      final patch = await _updater.readCurrentPatch();
-      return patch?.number;
-    } catch (_) {
-      return null;
-    }
-  }
+  static Future<int?> readCurrentPatch() => _codePush.readCurrentPatchNumber();
 
   /// Sync when **you** have network. Client applies [uniqueId] gray-release.
   ///
@@ -361,7 +362,7 @@ class FlutterPatch {
         clientId: checkClientId.isEmpty ? 'flutterpatch' : checkClientId,
         uniqueId: _uniqueId,
         patchNumber: targetPatchNumber,
-        platform: _platformName,
+        platform: platformName,
         onLog: onLog,
       );
       onLog?.call(resourceResult.message);
@@ -388,9 +389,6 @@ class FlutterPatch {
     );
   }
 
-  static String get _platformName =>
-      Platform.isIOS ? 'ios' : (Platform.isAndroid ? 'android' : 'unknown');
-
   static Future<HotAssetSyncResult> syncResources({
     String? releaseVersion,
     String? channel,
@@ -409,7 +407,7 @@ class FlutterPatch {
       clientId: checkClientId.isEmpty ? 'flutterpatch' : checkClientId,
       uniqueId: _uniqueId,
       patchNumber: pn,
-      platform: _platformName,
+      platform: platformName,
       onLog: onLog,
     );
   }
@@ -442,10 +440,11 @@ class FlutterPatch {
           onLog: onLog,
         );
     final forceUpdate = check?.patch?.forceUpdate ?? false;
+    final backend = CodePushFactory.isOhos ? 'OHOS/flutterpatch' : 'Shorebird';
     if (check != null && !check.patchAvailable) {
       onLog?.call(
         'Code patch not available from Meta OTA '
-        '(no newer patch) — skip Shorebird download',
+        '(no newer patch) — skip $backend download',
       );
       final current = await readCurrentPatch();
       return FlutterPatchCodeResult(
@@ -474,13 +473,13 @@ class FlutterPatch {
     }
 
     try {
-      final status = await _updater.checkForUpdate();
-      onLog?.call('Shorebird checkForUpdate → $status');
+      final status = await _codePush.checkForUpdate();
+      onLog?.call('$backend checkForUpdate → $status');
 
       var downloaded = false;
       if (download && status == UpdateStatus.outdated) {
-        onLog?.call('Shorebird update() downloading patch…');
-        await _updater.update();
+        onLog?.call('$backend update() downloading patch…');
+        await _codePush.update();
         downloaded = true;
         onLog?.call('Code patch downloaded — cold-start the app to apply');
       }
@@ -495,7 +494,10 @@ class FlutterPatch {
         forceUpdate: forceUpdate,
       );
     } catch (e) {
-      onLog?.call('Shorebird unavailable (need shorebird release build): $e');
+      onLog?.call(
+        '$backend unavailable '
+        '(need flutterpatch/shorebird release build): $e',
+      );
       return FlutterPatchCodeResult(
         status: UpdateStatus.unavailable,
         error: e,
@@ -511,9 +513,8 @@ class FlutterPatch {
     required String channel,
     void Function(String)? onLog,
   }) async {
-    final platform = _platformName;
-    final arch =
-        (Platform.isAndroid || Platform.isIOS) ? 'aarch64' : 'x86_64';
+    final platform = platformName;
+    final arch = CodePushFactory.archName;
     final current = await readCurrentPatch();
     // client_id is opaque to the server for allowlisting; used for signed URLs.
     final clientId = _checkClientId;

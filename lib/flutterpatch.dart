@@ -1,4 +1,6 @@
-/// Meta OTA client: resource hot-update + Shorebird code push.
+/// Meta OTA client: resource hot-update + platform code push.
+///
+/// OHOS → flutterpatch_code_push; iOS/Android → shorebird_code_push.
 ///
 /// ```dart
 /// runApp(await FlutterPatch.bootstrap(const MyApp(), appPackage: 'my_app'));
@@ -20,6 +22,8 @@ export 'package:shorebird_code_push/shorebird_code_push.dart'
         UpdateStatus,
         UpdateTrack;
 
+export 'src/code_push/code_push_client.dart';
+export 'src/code_push/code_push_factory.dart';
 export 'src/flutter_patch.dart';
 export 'src/flutter_patch_asset_image.dart';
 export 'src/flutter_patch_asset_path.dart';

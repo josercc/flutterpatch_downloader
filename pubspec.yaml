@@ -1,13 +1,14 @@
 name: flutterpatch
 description: >
-  Umbrella client for Meta OTA — resource hot-update + Shorebird code push
-  behind one init/wrap/sync API.
-version: 0.1.8
+  Umbrella client for Meta OTA — resource hot-update + platform code push
+  (Shorebird on iOS/Android, flutterpatch_code_push on OHOS) behind one
+  init/wrap/sync API.
+version: 0.1.10
 homepage: https://github.com/josercc/flutterpatch_downloader
 repository: https://github.com/josercc/flutterpatch_downloader
 
 environment:
-  sdk: ^3.5.0
+  sdk: ^3.11.5
   flutter: ">=3.24.0"
 
 dependencies:
@@ -20,6 +21,7 @@ dependencies:
   package_info_plus: ^8.3.0
   path: ^1.9.0
   shorebird_code_push: ^2.0.3
+  flutterpatch_code_push: ^0.1.1
 
 dev_dependencies:
   flutter_test:
